@@ -1,12 +1,12 @@
-package convert
+package ti_convert
 
-import "../tokens"
 import "core:encoding/endian"
 import "core:encoding/hex"
 import "core:fmt"
 import "core:os"
 import "core:path/filepath"
 import "core:strings"
+import "tokens"
 
 Conversion_Error :: union {
 	os.Error,
