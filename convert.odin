@@ -318,9 +318,9 @@ txt_to_eightxp :: proc(from_path, to_path: string) -> Conversion_Error {
 	append(&file_bytes, 0x00) // Append unknown
 	append(&file_bytes, 0x00, 0x00) // Append placeholder body_and_checksum_length. Set later
 	{ 	// append file_type
-		decoded_file_type, ok := hex.decode(transmute([]u8)meta[2], context.allocator)
+		decoded_file_type, err := hex.decode(transmute([]u8)meta[2], context.allocator)
 		defer delete(decoded_file_type)
-		if !ok {
+		if err != nil {
 			return Hex_Decoding_Error{str = meta[2]}
 		}
 		append(&file_bytes, ..decoded_file_type[:])
@@ -328,9 +328,9 @@ txt_to_eightxp :: proc(from_path, to_path: string) -> Conversion_Error {
 	append(&file_bytes, ..program_name[:]) // append program_name
 	append(&file_bytes, 0x00) // append version
 	{ 	// append is_archived
-		decoded_archive_state, ok := hex.decode(transmute([]u8)meta[3], context.allocator)
+		decoded_archive_state, err := hex.decode(transmute([]u8)meta[3], context.allocator)
 		defer delete(decoded_archive_state)
-		if !ok {
+		if err != nil {
 			return Hex_Decoding_Error{str = meta[3]}
 		}
 		append(&file_bytes, ..decoded_archive_state[:])
