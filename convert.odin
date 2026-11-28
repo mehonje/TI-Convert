@@ -5,6 +5,7 @@ import "core:encoding/hex"
 import "core:fmt"
 import "core:os"
 import "core:path/filepath"
+import "core:slice"
 import "core:strings"
 import "tokens"
 
@@ -16,6 +17,7 @@ Conversion_Error :: union {
 	Comment_Too_Long,
 	Hex_Decoding_Error,
 	Unknown_Command,
+	Unknown_Token,
 }
 
 File_Size_Too_Small :: struct {
@@ -41,6 +43,10 @@ Comment_Too_Long :: struct {
 
 Unknown_Command :: struct {
 	idx: int,
+}
+
+Unknown_Token :: struct {
+	token_bytes: []byte,
 }
 
 /*
@@ -223,6 +229,140 @@ eightxp_to_txt :: proc(from_path, to_path: string, debug: bool) -> Conversion_Er
 
 
 	return nil
+}
+
+eightxp_to_tokens :: proc(
+	from_path, to_path: string,
+	debug: bool,
+) -> (
+	[dynamic]string,
+	Conversion_Error,
+) {
+	eightxp_path: string = from_path
+	from_path_ext := filepath.ext(from_path)
+	if from_path_ext == "" {
+		eightxp_path = fmt.tprintf("%s.8xp", from_path)
+	} else if from_path_ext != ".8xp" {
+		eightxp_path = from_path[:len(from_path) - len(from_path_ext)]
+		eightxp_path = fmt.tprintf("%s.8xp", eightxp_path)
+	}
+
+	program_data: []byte
+
+	byte_data, err := os.read_entire_file(eightxp_path, context.allocator)
+	defer delete(byte_data)
+	if err != nil {
+		return {}, err
+	}
+
+	if len(byte_data) < 76 {
+		return {}, File_Size_Too_Small{size = len(byte_data), expected = 76}
+	}
+
+	token_array := make([dynamic]string)
+
+	program_data = byte_data[74:len(byte_data) - 2] // store bytes 74 - end-2 to program data (program data)
+
+	idx := 0
+	for idx < len(program_data) {
+		curr_byte := program_data[idx]
+		next_byte: byte
+
+		step := 1
+
+		if idx + 1 < len(program_data) {
+			next_byte = program_data[idx + 1]
+
+			switch curr_byte {
+			case 0xbb:
+				s, ok := tokens.tokens_bb[next_byte]
+				if ok {
+					append(&token_array, s)
+					step = 2
+				} else {
+					token_bytes := slice.clone(byte_data[idx:idx + 1])
+					delete(token_array)
+					return {}, Unknown_Token{token_bytes = token_bytes}
+				}
+			case 0xef:
+				s, ok := tokens.tokens_ef[next_byte]
+				if ok {
+					append(&token_array, s)
+					step = 2
+				} else {
+					token_bytes := slice.clone(byte_data[idx:idx + 1])
+					delete(token_array)
+					return {}, Unknown_Token{token_bytes = token_bytes}
+				}
+			case 0x63:
+				s, ok := tokens.tokens_63[next_byte]
+				if ok {
+					append(&token_array, s)
+					step = 2
+				} else {
+					token_bytes := slice.clone(byte_data[idx:idx + 1])
+					delete(token_array)
+					return {}, Unknown_Token{token_bytes = token_bytes}
+
+				}
+			case 0x53:
+				s, ok := tokens.tokens_5d[next_byte]
+				if ok {
+					append(&token_array, s)
+					step = 2
+				} else {
+					token_bytes := slice.clone(byte_data[idx:idx + 1])
+					delete(token_array)
+					return {}, Unknown_Token{token_bytes = token_bytes}
+
+				}
+			case 0x7e:
+				s, ok := tokens.tokens_7e[next_byte]
+				if ok {
+					append(&token_array, s)
+					step = 2
+				} else {
+					token_bytes := slice.clone(byte_data[idx:idx + 1])
+					delete(token_array)
+					return {}, Unknown_Token{token_bytes = token_bytes}
+
+				}
+			case 0xaa:
+				s, ok := tokens.tokens_aa[next_byte]
+				if ok {
+					append(&token_array, s)
+					step = 2
+				} else {
+					token_bytes := slice.clone(byte_data[idx:idx + 1])
+					delete(token_array)
+					return {}, Unknown_Token{token_bytes = token_bytes}
+
+				}
+			case:
+				s, ok := tokens.normal_tokens[curr_byte]
+				if ok {
+					append(&token_array, s)
+				} else {
+					token_bytes := slice.clone(byte_data[idx:idx + 1])
+					delete(token_array)
+					return {}, Unknown_Token{token_bytes = token_bytes}
+				}
+			}
+		} else {
+			s, ok := tokens.normal_tokens[curr_byte]
+			if ok {
+				append(&token_array, s)
+			} else {
+				token_bytes := slice.clone(byte_data[idx:idx])
+				delete(token_array)
+				return {}, Unknown_Token{token_bytes = token_bytes}
+			}
+		}
+
+		idx += step
+	}
+
+	return token_array, nil
 }
 
 write_unknown_command :: proc(builder: ^strings.Builder, b: byte, debug: bool) {
