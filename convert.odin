@@ -47,6 +47,7 @@ Unknown_Command :: struct {
 
 Unknown_Token :: struct {
 	token_bytes: []byte,
+	idx:         int,
 }
 
 /*
@@ -276,7 +277,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 				} else {
 					token_bytes := slice.clone(byte_data[idx:idx + 1])
 					delete(token_array)
-					return {}, Unknown_Token{token_bytes = token_bytes}
+					return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 				}
 			case 0xef:
 				s, ok := tokens.tokens_ef[next_byte]
