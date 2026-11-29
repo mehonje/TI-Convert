@@ -287,7 +287,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 				} else {
 					token_bytes := slice.clone(byte_data[idx:idx + 1])
 					delete(token_array)
-					return {}, Unknown_Token{token_bytes = token_bytes}
+					return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 				}
 			case 0x63:
 				s, ok := tokens.tokens_63[next_byte]
@@ -297,8 +297,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 				} else {
 					token_bytes := slice.clone(byte_data[idx:idx + 1])
 					delete(token_array)
-					return {}, Unknown_Token{token_bytes = token_bytes}
-
+					return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 				}
 			case 0x53:
 				s, ok := tokens.tokens_5d[next_byte]
@@ -308,8 +307,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 				} else {
 					token_bytes := slice.clone(byte_data[idx:idx + 1])
 					delete(token_array)
-					return {}, Unknown_Token{token_bytes = token_bytes}
-
+					return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 				}
 			case 0x7e:
 				s, ok := tokens.tokens_7e[next_byte]
@@ -319,8 +317,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 				} else {
 					token_bytes := slice.clone(byte_data[idx:idx + 1])
 					delete(token_array)
-					return {}, Unknown_Token{token_bytes = token_bytes}
-
+					return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 				}
 			case 0xaa:
 				s, ok := tokens.tokens_aa[next_byte]
@@ -330,8 +327,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 				} else {
 					token_bytes := slice.clone(byte_data[idx:idx + 1])
 					delete(token_array)
-					return {}, Unknown_Token{token_bytes = token_bytes}
-
+					return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 				}
 			case:
 				s, ok := tokens.normal_tokens[curr_byte]
@@ -340,7 +336,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 				} else {
 					token_bytes := slice.clone(byte_data[idx:idx + 1])
 					delete(token_array)
-					return {}, Unknown_Token{token_bytes = token_bytes}
+					return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 				}
 			}
 		} else {
@@ -350,7 +346,7 @@ eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, C
 			} else {
 				token_bytes := slice.clone(byte_data[idx:idx])
 				delete(token_array)
-				return {}, Unknown_Token{token_bytes = token_bytes}
+				return {}, Unknown_Token{token_bytes = token_bytes, idx = idx}
 			}
 		}
 
