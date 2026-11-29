@@ -231,13 +231,7 @@ eightxp_to_txt :: proc(from_path, to_path: string, debug: bool) -> Conversion_Er
 	return nil
 }
 
-eightxp_to_tokens :: proc(
-	from_path, to_path: string,
-	debug: bool,
-) -> (
-	[dynamic]string,
-	Conversion_Error,
-) {
+eightxp_to_tokens :: proc(from_path: string, debug: bool) -> ([dynamic]string, Conversion_Error) {
 	eightxp_path: string = from_path
 	from_path_ext := filepath.ext(from_path)
 	if from_path_ext == "" {
